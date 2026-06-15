@@ -4,18 +4,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.skincare.tracker.data.repository.SkincareRepository
-import com.skincare.tracker.ui.checkin.CheckinViewModel
-import com.skincare.tracker.ui.products.ProductsViewModel
-import com.skincare.tracker.ui.timeline.TimelineViewModel
+import com.skincare.tracker.ui.progress.ProgressViewModel
+import com.skincare.tracker.ui.routine.RoutineViewModel
+import com.skincare.tracker.ui.skinlog.SkinLogViewModel
 
 /** Constructs the screen ViewModels with [repository] injected manually (no Hilt/Dagger). */
 class ViewModelFactory(private val repository: SkincareRepository) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T = when (modelClass) {
-        ProductsViewModel::class.java -> ProductsViewModel(repository) as T
-        TimelineViewModel::class.java -> TimelineViewModel(repository) as T
-        CheckinViewModel::class.java -> CheckinViewModel(repository) as T
+        RoutineViewModel::class.java -> RoutineViewModel(repository) as T
+        SkinLogViewModel::class.java -> SkinLogViewModel(repository) as T
+        ProgressViewModel::class.java -> ProgressViewModel(repository) as T
         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }

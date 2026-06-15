@@ -10,9 +10,9 @@ data class Product(
     val id: Long = 0,
     val name: String,
     val brand: String? = null,
-    val category: ProductCategory,
-    val ingredients: List<String> = emptyList(),
-    val notes: String? = null,
-    val isActive: Boolean = true,
+    val type: ProductType,
+    val timeOfDay: TimeOfDay,
+    val imagePath: String? = null,
+    val sortOrder: Int = 0,
     val createdAt: Long = System.currentTimeMillis()
 )

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Soft cream rounded background -->
+    <path
+        android:pathData="M0,16 C0,7.16 7.16,0 16,0 H80 C88.84,0 96,7.16 96,16 V80 C96,88.84 88.84,96 80,96 H16 C7.16,96 0,88.84 0,80 Z"
+        android:fillColor="#FBF5F0" />
+
+    <!-- Rose leaf silhouette -->
+    <path
+        android:pathData="M48,26 C62,30 68,46 60,62 C52,74 36,74 30,62 C24,50 28,34 48,26 Z"
+        android:fillColor="#F4DDD8" />
+
+    <!-- Leaf vein -->
+    <path
+        android:pathData="M48,30 L48,68 M48,68 C44,60 40,54 34,48 M48,56 C53,50 57,46 60,42"
+        android:strokeColor="#C98B82"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round" />
+</vector>

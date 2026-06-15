@@ -19,6 +19,6 @@ interface ProductDao {
     @Delete
     suspend fun delete(product: Product)
 
-    @Query("SELECT * FROM products ORDER BY name ASC")
+    @Query("SELECT * FROM products ORDER BY sortOrder ASC, name ASC")
     fun getAll(): Flow<List<Product>>
 }

@@ -13,7 +13,12 @@ class AppContainer(context: Context) {
     private val database = AppDatabase.getInstance(context)
 
     val repository: SkincareRepository =
-        DefaultSkincareRepository(database.productDao(), database.dailyLogDao())
+        DefaultSkincareRepository(
+            database.productDao(),
+            database.dailyLogDao(),
+            database.routineCompletionDao(),
+            database.progressPhotoDao()
+        )
 
     /** Base directory for files persisted by the app (e.g. check-in photos). */
     val filesDir: java.io.File = context.filesDir

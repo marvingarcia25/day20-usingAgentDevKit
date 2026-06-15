@@ -1,6 +1,8 @@
 package com.skincare.tracker.data
 
 import com.skincare.tracker.data.local.Converters
+import com.skincare.tracker.data.local.ProductType
+import com.skincare.tracker.data.local.TimeOfDay
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -35,5 +37,19 @@ class ConvertersTest {
         val restored = converters.toLocalDate(stored)
 
         assertEquals(date, restored)
+    }
+
+    @Test
+    fun `product type round trips through its enum name`() {
+        ProductType.entries.forEach { type ->
+            assertEquals(type, converters.toProductType(converters.fromProductType(type)))
+        }
+    }
+
+    @Test
+    fun `time of day round trips through its enum name`() {
+        TimeOfDay.entries.forEach { timeOfDay ->
+            assertEquals(timeOfDay, converters.toTimeOfDay(converters.fromTimeOfDay(timeOfDay)))
+        }
     }
 }

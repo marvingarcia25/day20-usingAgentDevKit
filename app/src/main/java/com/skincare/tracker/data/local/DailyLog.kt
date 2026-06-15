@@ -14,5 +14,5 @@ data class DailyLog(
     val irritation: Int,
     val breakout: Int,
     val notes: String? = null,
-    val photoPath: String? = null
+    val activeIngredients: List<String> = emptyList()
 )

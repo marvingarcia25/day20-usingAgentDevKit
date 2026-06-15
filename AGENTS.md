@@ -61,10 +61,12 @@ APK" plus JVM unit tests, not running on a device.
 - `app/src/main/java/com/skincare/tracker/data/repository/` — `SkincareRepository` (business
   logic + validation), wraps the DAOs. UI and ViewModels should depend on this, not on DAOs
   directly.
-- `app/src/main/java/com/skincare/tracker/data/photo/` — photo copy/path helpers for check-in
-  images (stored under `filesDir/photos/`).
-- `app/src/main/java/com/skincare/tracker/ui/` — `timeline/`, `checkin/`, `products/` screens +
-  ViewModels, plus `nav/` for the bottom navigation and Compose Navigation graph.
+- `app/src/main/java/com/skincare/tracker/data/photo/` — photo copy/path helpers for product and
+  progress photos (stored under `filesDir/photos/`).
+- `app/src/main/java/com/skincare/tracker/ui/` — `routine/` (My Routine + Add/Edit Product),
+  `skinlog/` (Skin Log), `progress/` (Progress Photos), `more/` screens + ViewModels, plus `nav/`
+  for the bottom navigation and Compose Navigation graph, and `theme/` for the Material 3 color
+  scheme, shapes, and typography.
 - Don't edit `app/build/`, `.gradle/`, or `gradle/wrapper/` — generated/managed by Gradle.
 - Keep modules small and single-purpose. If a screen file is doing two jobs, split it.
 

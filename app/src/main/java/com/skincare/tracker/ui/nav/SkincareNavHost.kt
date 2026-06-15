@@ -20,13 +20,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.skincare.tracker.ui.ViewModelFactory
-import com.skincare.tracker.ui.checkin.CheckinScreen
-import com.skincare.tracker.ui.checkin.CheckinViewModel
-import com.skincare.tracker.ui.products.AddEditProductScreen
-import com.skincare.tracker.ui.products.ProductsScreen
-import com.skincare.tracker.ui.products.ProductsViewModel
-import com.skincare.tracker.ui.timeline.TimelineScreen
-import com.skincare.tracker.ui.timeline.TimelineViewModel
+import com.skincare.tracker.ui.more.MoreScreen
+import com.skincare.tracker.ui.progress.ProgressScreen
+import com.skincare.tracker.ui.progress.ProgressViewModel
+import com.skincare.tracker.ui.routine.AddEditProductScreen
+import com.skincare.tracker.ui.routine.RoutineScreen
+import com.skincare.tracker.ui.routine.RoutineViewModel
+import com.skincare.tracker.ui.skinlog.SkinLogScreen
+import com.skincare.tracker.ui.skinlog.SkinLogViewModel
 
 /** Root scaffold: bottom navigation bar + nav graph for all screens. */
 @Composable
@@ -38,19 +39,12 @@ fun SkincareNavHost(viewModelFactory: ViewModelFactory) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Destinations.TIMELINE,
+            startDestination = Destinations.ROUTINE,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Destinations.TIMELINE) {
-                val viewModel: TimelineViewModel = viewModel(factory = viewModelFactory)
-                TimelineScreen(
-                    viewModel = viewModel,
-                    onAddCheckin = { navController.navigate(Destinations.CHECKIN) }
-                )
-            }
-            composable(Destinations.PRODUCTS) {
-                val viewModel: ProductsViewModel = viewModel(factory = viewModelFactory)
-                ProductsScreen(
+            composable(Destinations.ROUTINE) {
+                val viewModel: RoutineViewModel = viewModel(factory = viewModelFactory)
+                RoutineScreen(
                     viewModel = viewModel,
                     onAddProduct = {
                         navController.navigate("${Destinations.ADD_EDIT_PRODUCT}?${Destinations.ARG_ID}=${Destinations.NEW_ID}")
@@ -60,12 +54,16 @@ fun SkincareNavHost(viewModelFactory: ViewModelFactory) {
                     }
                 )
             }
-            composable(Destinations.CHECKIN) {
-                val viewModel: CheckinViewModel = viewModel(factory = viewModelFactory)
-                CheckinScreen(
-                    viewModel = viewModel,
-                    onDone = { navController.popBackStack() }
-                )
+            composable(Destinations.SKIN_LOG) {
+                val viewModel: SkinLogViewModel = viewModel(factory = viewModelFactory)
+                SkinLogScreen(viewModel = viewModel)
+            }
+            composable(Destinations.PROGRESS) {
+                val viewModel: ProgressViewModel = viewModel(factory = viewModelFactory)
+                ProgressScreen(viewModel = viewModel)
+            }
+            composable(Destinations.MORE) {
+                MoreScreen()
             }
             composable(
                 route = Destinations.ADD_EDIT_PRODUCT_ROUTE,
@@ -77,7 +75,7 @@ fun SkincareNavHost(viewModelFactory: ViewModelFactory) {
                 )
             ) { backStackEntry ->
                 val productId = backStackEntry.arguments?.getLong(Destinations.ARG_ID) ?: Destinations.NEW_ID
-                val viewModel: ProductsViewModel = viewModel(factory = viewModelFactory)
+                val viewModel: RoutineViewModel = viewModel(factory = viewModelFactory)
                 AddEditProductScreen(
                     productId = productId,
                     viewModel = viewModel,

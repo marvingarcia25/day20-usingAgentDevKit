@@ -2,6 +2,7 @@ package com.skincare.tracker.ui
 
 import com.skincare.tracker.data.local.DailyLog
 import com.skincare.tracker.data.local.Product
+import com.skincare.tracker.data.local.ProgressPhoto
 import com.skincare.tracker.data.repository.SkincareRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,13 +13,17 @@ class FakeSkincareRepository : SkincareRepository {
 
     private val productsFlow = MutableStateFlow<List<Product>>(emptyList())
     private val dailyLogsFlow = MutableStateFlow<List<DailyLog>>(emptyList())
+    private val progressPhotosFlow = MutableStateFlow<List<ProgressPhoto>>(emptyList())
+    private val completedProductIdsByDate = mutableMapOf<LocalDate, MutableStateFlow<List<Long>>>()
 
     override val products: StateFlow<List<Product>> = productsFlow
     override val dailyLogs: StateFlow<List<DailyLog>> = dailyLogsFlow
+    override val progressPhotos: StateFlow<List<ProgressPhoto>> = progressPhotosFlow
 
     val upsertedDailyLogs = mutableListOf<DailyLog>()
 
     private var nextProductId = 1L
+    private var nextProgressPhotoId = 1L
 
     override suspend fun addProduct(product: Product): Long {
         val saved = product.copy(id = nextProductId++)
@@ -41,4 +46,18 @@ class FakeSkincareRepository : SkincareRepository {
 
     override suspend fun getDailyLogByDate(date: LocalDate): DailyLog? =
         dailyLogsFlow.value.find { it.date == date }
+
+    override fun completedProductIdsForDate(date: LocalDate): StateFlow<List<Long>> =
+        completedProductIdsByDate.getOrPut(date) { MutableStateFlow(emptyList()) }
+
+    override suspend fun setRoutineCompletion(productId: Long, date: LocalDate, isDone: Boolean) {
+        val flow = completedProductIdsByDate.getOrPut(date) { MutableStateFlow(emptyList()) }
+        flow.value = if (isDone) flow.value + productId else flow.value - productId
+    }
+
+    override suspend fun addProgressPhoto(photo: ProgressPhoto): Long {
+        val saved = photo.copy(id = nextProgressPhotoId++)
+        progressPhotosFlow.value = progressPhotosFlow.value + saved
+        return saved.id
+    }
 }

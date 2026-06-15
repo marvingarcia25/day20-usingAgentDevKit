@@ -19,6 +19,18 @@ class Converters {
     @TypeConverter
     fun toLocalDate(value: String): LocalDate = LocalDate.parse(value)
 
+    @TypeConverter
+    fun fromProductType(type: ProductType): String = type.name
+
+    @TypeConverter
+    fun toProductType(value: String): ProductType = ProductType.valueOf(value)
+
+    @TypeConverter
+    fun fromTimeOfDay(timeOfDay: TimeOfDay): String = timeOfDay.name
+
+    @TypeConverter
+    fun toTimeOfDay(value: String): TimeOfDay = TimeOfDay.valueOf(value)
+
     private companion object {
         const val INGREDIENT_DELIMITER = "|"
     }
