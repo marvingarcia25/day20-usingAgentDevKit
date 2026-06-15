@@ -1,127 +1,85 @@
-# AgentDevKit
+# Skincare Routine Tracker
 
-**A batteries-included bootstrap for your first agentic AI development environment.**
+**Day 20 of #1000DaysOfBuilding** — a local-only **Android** app for tracking your skincare
+routine, daily skin condition, and progress over time. Built with **Kotlin + Jetpack Compose
+(Material 3) + Room**. No backend, no account, no sync — everything stays on the device.
 
-Clone this repo, run one setup script, and you have a sensible, tool-agnostic configuration for
-coding agents like **Claude Code**, **OpenAI Codex**, **Cursor**, and anything else that reads the
-[`AGENTS.md`](https://agents.md) standard — complete with ready-made sub-agents, slash commands,
-a reusable prompt library, MCP wiring, and the best practices baked in.
-
-
----
-
-## Why this exists
-
-The first time you open an agentic coding tool, you face a blank `CLAUDE.md`, an empty
-`.claude/agents/` folder, and a dozen blog posts disagreeing about how to use them. Most people
-either under-configure (and the agent guesses badly) or over-configure (and the agent drowns in a
-2,000-line instruction file it can't follow).
-
-AgentDevKit is the configuration a senior engineer would hand you on day one:
-
-- **One source of truth, many tools.** Your conventions live in `AGENTS.md` (the open standard).
-  `CLAUDE.md` imports it and adds only Claude-specific bits. No copy-paste drift between tools.
-- **Specialists, not a generalist.** Six focused sub-agents (planner, reviewer, debugger, test
-  writer, security reviewer, docs writer) each with a tight system prompt and least-privilege tools.
-- **Repeatable workflows.** Slash commands turn "plan this, then review it, then write tests" into
-  `/plan`, `/review`, `/test`.
-- **Guardrails, not vibes.** Hooks and `settings.json` enforce formatting and protect sensitive
-  paths — because instructions are suggestions, hooks are rules.
-- **Designed to be read.** Every file is short, commented, and meant to be edited. Delete what you
-  don't need.
+This project's twist: it was built *using* [AgentDevKit](https://github.com/marvingarcia25/day19-AgentDevKit)
+(day 19) — the clone-and-go agentic-AI dev environment — as a real-world test of that workflow. See
+[How it was built](#how-it-was-built).
 
 ---
 
-## Quickstart
+## Features
+
+A four-tab app (bottom navigation) with a rose/blush + cream Material 3 theme:
+
+- **Routine** — Morning/Evening tabs of your products. Each card shows type, brand + name, a
+  sun/moon time-of-day icon, and a per-day check-off. Add/edit products (name, brand, type, time of
+  day, optional photo).
+- **Skin Log** — day navigator + week strip, daily **active-ingredient chips**, irritation &
+  breakout sliders (0–5, green-to-red gradient) with severity labels ("Mild (2/5)"), and notes.
+  One entry per day.
+- **Progress Photos** — a month-grouped photo grid with a 1M/3M/6M/1Y range filter; "+" adds a
+  photo via the Android Photo Picker.
+- **More** — app info and version.
+
+Ships with **sample data** on first launch (5 real products, a sample skin log, placeholder
+progress photos) so it looks populated out of the box.
+
+See [`app/README.md`](app/README.md) for the full screen-by-screen breakdown.
+
+---
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Language / UI | Kotlin, Jetpack Compose (Material 3) |
+| Persistence | Room (local SQLite), `RoutineCompletion` / `DailyLog` / `ProgressPhoto` |
+| Architecture | Single-Activity, MVVM (ViewModel + StateFlow), manual DI |
+| Images | Android Photo Picker → copy to app-private storage, Coil for display |
+| Build | Gradle (wrapper), AGP 8.9.x, compileSdk/targetSdk 36, minSdk 26, JDK 17 |
+
+---
+
+## Build & run
 
 ```bash
-# 1. Get the kit (copy it into a new or existing project)
-git clone https://github.com/marvingarcia25/day19-AgentDevKit my-project
-cd my-project
-
-# 2. Run setup — fills in project name, picks the tools you use, removes the rest
-./scripts/setup.sh           # macOS / Linux / WSL / Git Bash
-#   or
-pwsh ./scripts/setup.ps1     # Windows PowerShell
-
-# 3. Open your agent and go
-claude          # Claude Code reads CLAUDE.md + .claude/ automatically
-codex           # Codex reads AGENTS.md automatically
+./gradlew assembleDebug      # → app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest  # JVM unit tests (31, no emulator needed)
 ```
 
-That's it. The agent now knows your conventions, has specialists to delegate to, and slash
-commands for your common workflows.
+Requires a `local.properties` (gitignored) with `sdk.dir` pointing at your Android SDK — details in
+[`AGENTS.md`](AGENTS.md).
 
----
+**Sideload the APK:** copy `app-debug.apk` to your phone and open it (enable "install unknown
+apps"), or with a device on ADB:
 
-## What's inside
-
-```
-agent-dev-kit/
-├── AGENTS.md                 # ⭐ Source of truth: conventions every tool reads
-├── CLAUDE.md                 # Claude Code entry point — imports AGENTS.md + CC specifics
-├── .mcp.json                 # Example MCP servers (project scope, env-var expansion)
-├── .claude/
-│   ├── settings.json         # Team-shared permissions + hooks (checked into git)
-│   ├── agents/               # Sub-agents — specialists Claude delegates to
-│   │   ├── planner.md
-│   │   ├── code-reviewer.md
-│   │   ├── debugger.md
-│   │   ├── test-writer.md
-│   │   ├── security-reviewer.md
-│   │   └── docs-writer.md
-│   ├── commands/             # Slash commands — repeatable workflows
-│   │   ├── plan.md  review.md  test.md  commit.md  explain.md
-│   ├── hooks/                # Enforced automation (format, protect paths)
-│   └── rules/                # Path-scoped instructions loaded on demand
-├── prompts/                  # Reusable, tool-agnostic prompt library
-├── templates/                # Copy-paste starting points for new agents/commands
-├── docs/                     # Onboarding guides — start with getting-started.md
-└── scripts/                  # setup.sh / setup.ps1
+```bash
+adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ---
 
-## The mental model
+## How it was built
 
-| Concept | What it is | Where it lives | Read more |
-|---|---|---|---|
-| **Memory / instructions** | Persistent rules the agent loads every session | `AGENTS.md`, `CLAUDE.md` | [docs/writing-instructions.md](docs/writing-instructions.md) |
-| **Sub-agents** | Specialists with their own context + tools the main agent delegates to | `.claude/agents/*.md` | [docs/sub-agents.md](docs/sub-agents.md) |
-| **Slash commands** | Saved prompts you invoke with `/name` | `.claude/commands/*.md` | [docs/slash-commands.md](docs/slash-commands.md) |
-| **Hooks** | Scripts that run on events — the enforcement layer | `.claude/settings.json` + `.claude/hooks/` | [docs/hooks.md](docs/hooks.md) |
-| **MCP** | Connectors to external tools/data (GitHub, DBs, browsers) | `.mcp.json` | [docs/mcp.md](docs/mcp.md) |
-| **Prompts** | Reusable instructions you paste into any tool | `prompts/` | [prompts/README.md](prompts/README.md) |
+This app was built end-to-end through the **AgentDevKit** workflow, as a dogfooding exercise:
 
-**The golden rule:** instructions shape behavior; hooks enforce it. If something *must* happen,
-make it a hook. If it *should usually* happen, write it in `AGENTS.md`.
+1. **`/plan`** scoped the app and forced the real decisions up front (Android vs. web, MVP vs. full
+   feature set, what "done" means with no emulator).
+2. **Delegation** — implementation was handed to specialist sub-agents on a cheaper model to save
+   tokens; they scaffolded Gradle, wired Room + Compose, wrote tests, and iterated to green.
+3. **Verify, don't assert** — every "tests pass" claim was re-checked by actually running
+   `assembleDebug` + `testDebugUnitTest`.
+4. **Guardrails** — permissions/hooks and confirmation gates caught a wrong push target and an
+   unintended public-visibility assumption before anything left the machine.
 
----
-
-## Where to start reading
-
-1. **[docs/getting-started.md](docs/getting-started.md)** — a 5-minute tour and your first edits.
-2. **[AGENTS.md](AGENTS.md)** — the file every tool reads. Make it yours.
-3. **[docs/best-practices.md](docs/best-practices.md)** — the principles behind every file here.
-4. **[.claude/agents/planner.md](.claude/agents/planner.md)** — read one sub-agent to understand
-   the shape of all of them.
-
----
-
-## Tool support
-
-| Tool | Reads | Notes |
-|---|---|---|
-| **Claude Code** | `CLAUDE.md`, `.claude/` | Full support: sub-agents, commands, hooks, MCP. |
-| **OpenAI Codex** | `AGENTS.md` | Conventions + MCP. Sub-agents/commands are CC-specific. |
-| **Cursor** | `AGENTS.md` | Conventions. Has its own rules UI you can mirror. |
-| **Gemini CLI / others** | `AGENTS.md` | Anything following the open standard gets your conventions. |
-
-The kit is deliberately layered so non-Claude tools still get the most important thing — your
-conventions — even though the richer features (sub-agents, hooks) are Claude Code-specific today.
+The conventions the agents followed live in [`AGENTS.md`](AGENTS.md); the dev environment itself is
+[AgentDevKit](https://github.com/marvingarcia25/day19-AgentDevKit).
 
 ---
 
 ## License
 
-MIT. Take it, fork it, delete half of it. The best agent config is the one you actually maintain.
+MIT.
