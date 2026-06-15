@@ -25,3 +25,13 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Android / Gradle (Skincare Tracker app)
+local.properties
+**/build/
+.gradle/
+*.apk
+captures/
+.cxx/
+*.log
+buildlog.txt
